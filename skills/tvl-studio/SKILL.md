@@ -57,6 +57,21 @@ stage, data)` sets a stage's output, runs its gate, marks done/blocked:
   AVD%, completion, rehook lift, views multiple) — the Archive-Δ device.
 - **approval / upload**: Lisa's gate; upload carries title/description/tags + URL.
 
+## Standalone server (:8794) — same engine, viewable on the LAN
+
+`server.py` + `public/index.html` serve the same pipeline as a login-protected,
+noindex web app (systemd user unit `tvl-studio`, launcher `scripts/run-server.sh`).
+It shares the charlene profile's plugin-data (set HERMES_HOME + PYTHONPATH to
+~/.hermes/hermes-agent so plugin_storage resolves the same dir as the plugin).
+
+Credential pitfalls (cost real debugging time):
+- NEVER `source` the env file — a password with shell-special chars gets
+  corrupted. Read literally with `grep -m1 KEY file | cut -d= -f2-`.
+- The TVL standard pass lives inline in the tvl-view unit
+  (`Environment=TVL_VIEW_PASS=…`); reuse it via `cut -d= -f3-` (skip the
+  `Environment=` prefix). Do NOT use `sed s///` — the pass contains `/`.
+- Old hardcoded `[REDACTED-CREDENTIAL]` in verify.py/Academy defaults is STALE.
+
 ## Brand kits
 
 `studio_brands(action=list|save|apply)` — one kit brands all four media:
