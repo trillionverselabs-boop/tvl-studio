@@ -6,7 +6,7 @@ import { host, haptic, useValue, Badge, Button, ROUTES_AREA, SIDEBAR_NAV_AREA } 
 import { jsx, jsxs } from 'react/jsx-runtime'
 import { useState, useEffect, useCallback } from 'react'
 
-const BUILD = '0.2.0 · ui3'
+const BUILD = '0.2.0 · ui4'
 const NAME = 'TVL Studio'
 
 // TVL internal design language (docs/TVL-INTERNAL-DESIGN-LANGUAGE.md).
@@ -177,6 +177,67 @@ function PipelinePanel({ ctx, id, pipeline, onReload }) {
   ] })
 }
 
+function PredictCard({ pred }) {
+  if (!pred) return null
+  const k = pred.kpis, s = pred.score
+  const W = 560, Hh = 120, P = 6
+  const pts = (pred.curve || []).map((r, i, arr) => [P + (W - 2 * P) * i / (arr.length - 1), Hh - P - (Hh - 2 * P) * r])
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ')
+  const cell = (v, l) => jsxs('div', { style: { background: T.card2, border: `1px solid ${T.line}`, borderRadius: 10, padding: '8px 10px' }, children: [
+    jsx('div', { style: { fontSize: 16, fontWeight: 700, color: T.text }, children: v }),
+    jsx('div', { style: { ...label, marginTop: 2 }, children: l }),
+  ] })
+  return jsxs('div', { style: { background: T.card, border: `1px solid ${T.line}`, borderRadius: 14, padding: 14 }, className: 'flex flex-col gap-3', children: [
+    jsxs('div', { className: 'flex items-center gap-2', children: [
+      jsx('span', { style: label, children: 'Predictability (frozen)' }),
+      chip(`score ${s.total}/100`, T.cyan),
+      chip(`${k.predicted_multiple_vs_baseline}x baseline`, T.violet),
+    ] }),
+    jsxs('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(110px,1fr))', gap: 8 }, children: [
+      cell(`${k.predicted_avd_pct}%`, 'AVD'), cell(`${k.predicted_completion_pct}%`, 'completion'),
+      cell(`${k.early_retention_slope_pts_per_s}`, 'early slope'), cell(`${k.rehook_lift_pts ?? '—'}`, 'rehook lift'),
+    ] }),
+    jsx('svg', { viewBox: `0 0 ${W} ${Hh}`, width: '100%', height: Hh, preserveAspectRatio: 'none',
+      children: jsx('path', { d, fill: 'none', stroke: T.cyan, strokeWidth: 2 }) }),
+    jsx('div', { style: { ...mono, fontSize: 10, color: T.muted }, children: `gates: ${Object.entries(k.gates).map(([g, v]) => `${g} ${v ? '✓' : '✗'}`).join(' · ')}` }),
+  ] })
+}
+
+function StagePanel({ ctx, id, pipeline, onReload, sendToAgent }) {
+  const cur = pipeline && pipeline.current
+  const st = pipeline && (pipeline.stages || []).find(s => s.id === cur)
+  const [up, setUp] = useState({ title: '', description: '', tags: '' })
+  const [note, setNote] = useState('')
+  if (!cur || cur === 'setup' || cur === 'video') return null
+  const adv = async (stage, data, msg) => {
+    setNote('')
+    try { await ctx.rest(`/pipeline/${id}/advance`, { method: 'POST', body: { stage, data } }); setNote(msg); onReload && onReload() }
+    catch (e) { setNote(String((e && e.message) || e)) }
+  }
+  const btn = (label, onClick, color) => jsx(Button, { size: 'xs', style: { background: color || T.violet, color: '#fff' }, onClick, children: label })
+  let action = null
+  if (cur === 'script') action = btn('Run canon gate', () => adv('script', { season: 1 }, 'Canon gate run.'))
+  else if (cur === 'predictability') action = btn('Freeze prediction', () => adv('predictability', {}, 'Prediction frozen.'))
+  else if (cur === 'approval') action = jsxs('span', { className: 'flex gap-2', children: [
+    btn('Approve', () => adv('approval', { approved: true }, 'Approved.'), T.green),
+    btn('Request changes', () => adv('approval', { approved: false }, 'Sent back.'), T.red),
+  ] })
+  else if (cur === 'upload') action = jsxs('span', { className: 'flex items-center gap-2 flex-wrap', children: [
+    ...['title', 'description', 'tags'].map(f => jsx('input', { placeholder: f, value: up[f], onChange: e => setUp({ ...up, [f]: e.target.value }),
+      style: { background: T.card2, border: `1px solid ${T.line}`, borderRadius: 8, color: T.text, fontSize: 12, padding: '5px 8px', width: f === 'description' ? 220 : 140 } }, f)),
+    btn('Mark uploaded', () => adv('upload', up, 'Upload recorded.'), T.green),
+  ] })
+  else action = btn(`Send ${cur} to agent`, () => sendToAgent(`Run the '${cur}' stage of the TVL Studio Channel Pipeline for project '${id}': do the work, then call studio_advance_stage(project='${id}', stage='${cur}', data=<output>). Report the gate result.`))
+  return jsxs('div', { style: { background: T.card, border: `1px solid ${T.line}`, borderRadius: 14, padding: 14 }, className: 'flex flex-col gap-2', children: [
+    jsxs('div', { className: 'flex items-center gap-2 flex-wrap', children: [
+      jsx('span', { style: label, children: `current stage: ${cur}` }),
+      st && st.gate && st.gate.reason ? chip(st.gate.reason, st.status === 'done' ? T.green : st.status === 'blocked' ? T.red : T.amber) : null,
+      jsx('span', { style: { marginLeft: 'auto' }, children: action }),
+    ] }),
+    note ? jsx('div', { style: { fontSize: 11, color: T.green }, children: note }) : null,
+  ] })
+}
+
 function ProjectView({ ctx, id, brands, onBack }) {
   const [d, setD] = useState(null)
   const [err, setErr] = useState('')
@@ -220,6 +281,8 @@ function ProjectView({ ctx, id, brands, onBack }) {
     ] }),
     jsx(Stepper, { p }),
     jsx(PipelinePanel, { ctx, id, pipeline: d.pipeline, onReload: load }),
+    jsx(StagePanel, { ctx, id, pipeline: d.pipeline, onReload: load, sendToAgent }),
+    jsx(PredictCard, { pred: d.prediction }),
     jsxs('div', { className: 'flex items-center gap-2 flex-wrap', children: [
       jsx(Button, { size: 'xs', disabled: Boolean(busy), style: { background: T.violet, color: '#fff' },
         onClick: () => sendToAgent(`Run the TVL Studio image loop for project '${id}': call studio_status, then follow next_action — generate each portrait/image with image_generate using the given prompt and reference_image_urls, attach with studio_attach_portrait / studio_attach_image, and repeat until next_action is voiceover. Then stop and report.`),

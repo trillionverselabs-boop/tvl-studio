@@ -45,6 +45,7 @@ _voiceover = importlib.import_module(".engine.voiceover", _PKG_NAME)
 _assemble = importlib.import_module(".engine.assemble", _PKG_NAME)
 _pipeline = importlib.import_module(".engine.pipeline", _PKG_NAME)
 _models = importlib.import_module(".engine.models", _PKG_NAME)
+_predict = importlib.import_module(".engine.predictability", _PKG_NAME)
 
 router = APIRouter()
 
@@ -76,10 +77,15 @@ def _detail(proj: dict) -> dict:
     for name, c in proj["cast"].items():
         cast[name] = {**c, "thumb": _thumb(c.get("portrait"))}
     shots = [{**s, "thumb": _thumb(s.get("image"))} for s in proj["shots"]]
+    try:
+        prediction = _predict.predict(proj)
+    except Exception:  # noqa: BLE001 - prediction is best-effort on the board
+        prediction = None
     return {"project": _storyboard.summary(proj), "cast": cast, "shots": shots,
             "busy": proj.get("busy"), "film": proj.get("film"),
             "film_duration": proj.get("film_duration"),
             "pipeline": _pipeline.status(proj),
+            "prediction": prediction,
             "next_action": _storyboard.next_action(proj)}
 
 
