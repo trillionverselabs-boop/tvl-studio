@@ -129,7 +129,7 @@ function ImportPanel({ ctx, brands, onDone, onClose }) {
 
 function PipelinePanel({ ctx, id, pipeline, onReload }) {
   const [meta, setMeta] = useState(null)
-  const [sel, setSel] = useState({ channel: 'channel-a', brand: 'script-driven', image: 'krea', video: 'ltx', voice: 'kokoro' })
+  const [sel, setSel] = useState({ channel: 'channel-a', brand: 'script-driven', image: 'flux2_klein', video: 'ltx', voice: 'kokoro' })
   const [note, setNote] = useState('')
   useEffect(() => { ctx.rest(`/pipeline/${id}`).then(setMeta).catch(() => {}) }, [ctx, id])
   const stages = (pipeline && pipeline.stages) || []

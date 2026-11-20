@@ -14,10 +14,22 @@ from __future__ import annotations
 
 # id, name, kind, unit, price_low, price_high, license, source, note
 CATALOGUE = [
-    # kind=image
+    # kind=image — fal FLUX is the cheap path (config image_gen = fal-ai/flux-2/klein/9b)
+    {"id": "flux_schnell", "name": "FLUX.1 schnell (fal)", "kind": "image", "unit": "image",
+     "price_low": 0.003, "price_high": 0.003, "license": "commercial ok",
+     "source": "portal", "note": "cheapest; drafts/batches"},
+    {"id": "flux2_flash", "name": "FLUX.2 flash (fal)", "kind": "image", "unit": "image",
+     "price_low": 0.005, "price_high": 0.005, "license": "commercial ok",
+     "source": "portal", "note": "fast, cheap"},
+    {"id": "flux2_klein", "name": "FLUX.2 klein 9B (fal)", "kind": "image", "unit": "image",
+     "price_low": 0.009, "price_high": 0.014, "license": "commercial ok",
+     "source": "portal", "note": "configured default; edit + references for character consistency"},
+    {"id": "flux2_dev", "name": "FLUX.2 dev (fal)", "kind": "image", "unit": "image",
+     "price_low": 0.012, "price_high": 0.025, "license": "commercial ok",
+     "source": "portal", "note": "higher quality"},
     {"id": "krea", "name": "Krea image (Portal)", "kind": "image", "unit": "image",
      "price_low": 0.03, "price_high": 0.07, "license": "check Krea terms",
-     "source": "portal", "note": "stills + edits, <=4 references"},
+     "source": "portal", "note": "pricier; keep as an option"},
     {"id": "hyperframes_gfx", "name": "HyperFrames graphics (local)", "kind": "image",
      "unit": "image", "price_low": 0.0, "price_high": 0.0, "license": "$0 local",
      "source": "local", "note": "titles/graphics only, not characters"},
@@ -52,7 +64,7 @@ CATALOGUE = [
 ]
 
 BY_ID = {m["id"]: m for m in CATALOGUE}
-DEFAULTS = {"image": "krea", "video": "ltx", "voice": "kokoro", "lipsync": "musetalk",
+DEFAULTS = {"image": "flux2_klein", "video": "ltx", "voice": "kokoro", "lipsync": "musetalk",
             "render": "hyperframes", "llm": "qwen_free"}
 TARGET_3MIN = (0.50, 0.75)   # USD, images + moving video
 MODAL_FREE_MONTHLY = 30.0    # Modal Starter: $30/mo free compute (Functions/Sandboxes), per-second

@@ -45,7 +45,8 @@ stage, data)` sets a stage's output, runs its gate, marks done/blocked:
   `studio_models` returns the catalogue with prices + cheapest-supporting
   recommendation + a cost estimate BEFORE starting. Target $0.50–0.75 per 3-min
   film. Modal Starter $30/mo free compute covers the GPU (LTX/CogVideoX/Wan/MuseTalk);
-  only Krea images are out-of-pocket. Free Qwen (qwen/qwen4-max:free) for text.
+  only fal FLUX images are out-of-pocket (~$0.003–0.014/image; default flux-2/klein/9b,
+  the configured image_gen model). Free Qwen (qwen/qwen4-max:free) for text.
 - **script**: the canon gate (`engine/canon_gate.py`) enforces CIA-of-AI Tier physics
   (Tier 1: AIs act through digital surfaces, never touch/sign/open ID-gated accounts).
   A violating script is blocked before storyboard.
