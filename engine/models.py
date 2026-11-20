@@ -81,13 +81,17 @@ def recommend(kind: str) -> dict:
 
 
 def estimate(shots: int, choices: dict | None = None, minutes: float = 3.0,
-             lipsync: bool = False, image_reuse: float = 0.5) -> dict:
+             lipsync: bool = False, image_reuse: float = 0.5,
+             motion_fraction: float = 1.0) -> dict:
     """Price a project before it starts. `image_reuse` = fraction of shots that
-    reuse an existing image (0..1). Returns a per-task breakdown + total."""
+    reuse an existing image (0..1). `motion_fraction` = fraction of 5s slots that
+    get a GENERATED clip (1.0 = full motion, the quality default; lower = more
+    HyperFrames push-ins on stills, cheaper but may look static — opt-in only).
+    Returns a per-task breakdown + total."""
     ch = {**DEFAULTS, **(choices or {})}
     n = max(1, int(shots))
     new_images = max(1, round(n * (1 - image_reuse)))
-    clips = max(1, round(minutes * 60 / 5))          # 5 s clips to cover the film
+    clips = max(1, round(minutes * 60 / 5 * motion_fraction))   # generated 5s clips
     out = {}
     for kind, key in (("image", "image"), ("video", "video"), ("voice", "voice"),
                       ("lipsync", "lipsalk"), ("render", "render")):
@@ -122,7 +126,7 @@ def estimate(shots: int, choices: dict | None = None, minutes: float = 3.0,
             "films_per_month_on_free_credit": films,
             "target_3min": TARGET_3MIN,
             "within_target": total_lo <= TARGET_3MIN[1],
-            "note": "cheapest-supporting config; Modal $30/mo free compute covers the GPU; optional MuseTalk lip-sync adds ~$0.20",
+            "note": "quality default = full generated motion; cheap still-push-in split is opt-in (motion_fraction<1). Spend order: Modal $30/mo free credit first (rolls over on the 1st), then Nous Portal sparingly — real monthly allowance is $0.",
             "provenance": "estimated — model prices, not a measurement"}
 
 

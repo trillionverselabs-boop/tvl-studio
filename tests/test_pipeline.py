@@ -99,8 +99,16 @@ def test_models_recommend_cheapest_and_estimate():
 
 def test_modal_free_credit_covers_gpu():
     est = models.estimate(15, minutes=3.0)
-    # Modal Starter $30/mo absorbs the GPU lines; only non-Modal (Krea images) is out-of-pocket.
+    # Modal Starter $30/mo absorbs the GPU lines; only non-Modal (fal images) is out-of-pocket.
     assert est["modal_gpu_low"] <= est["modal_free_monthly"]
     assert est["out_of_pocket_low"] == round(est["total_low"] - est["modal_gpu_low"], 2)
     assert est["films_per_month_on_free_credit"] >= 10
     assert est["modal_free_monthly"] == 30.0
+
+
+def test_quality_default_full_motion_and_cheap_split_optin():
+    full = models.estimate(45, minutes=10.0)                      # quality default
+    cheap = models.estimate(45, minutes=10.0, motion_fraction=0.25)
+    assert full["breakdown"]["video"]["qty"] == 120
+    assert cheap["breakdown"]["video"]["qty"] == 30
+    assert cheap["modal_gpu_low"] < full["modal_gpu_low"]
