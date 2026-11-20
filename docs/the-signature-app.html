@@ -1,0 +1,346 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+.box{padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--card)}
+.hdr{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline}
+h1{font-size:20px;margin:0 0 2px}
+.sub{color:var(--muted-foreground);font-size:12px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.badge{font-size:11px;padding:3px 9px;border:1px solid var(--border);border-radius:999px;color:var(--muted-foreground)}
+.badge.hot{border-color:var(--accent);color:var(--accent)}
+.tabs{display:flex;gap:4px;margin:10px 0 12px;flex-wrap:wrap}
+.tab{font-size:12px;padding:5px 11px;border:1px solid var(--border);border-radius:8px;cursor:pointer;color:var(--muted-foreground)}
+.tab.on{color:var(--accent);border-color:var(--accent)}
+.pane{display:none} .pane.on{display:block}
+.scene-h{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:14px 0 6px;font-weight:600}
+.line{display:flex;gap:8px;font-size:13px;line-height:1.5;margin:2px 0}
+.line .who{flex:0 0 74px;font-size:10px;letter-spacing:.08em;color:var(--muted-foreground);padding-top:2px}
+.line.narr .txt{color:var(--muted-foreground);font-style:italic}
+.shot{border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin:8px 0}
+.shot-h{display:flex;gap:8px;align-items:baseline;font-size:12px}
+.sid{color:var(--accent);font-weight:700}
+.sscene{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-foreground)}
+.stime{margin-left:auto;font-size:11px;color:var(--muted-foreground)}
+.beat{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:1px 7px}
+.action{font-size:12px;margin:5px 0 3px} .dir{color:var(--muted-foreground);font-style:italic}
+.sl{font-size:12px;color:var(--muted-foreground);margin:1px 0}
+.prompt{border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin:8px 0}
+.p-h{display:flex;gap:8px;align-items:baseline;font-size:12px;margin-bottom:5px}
+.p-h pre{margin:0}
+pre{font-size:11.5px;white-space:pre-wrap;word-break:break-word;margin:0;line-height:1.5}
+.copy{margin-left:auto;font-size:10px;padding:2px 8px;border:1px solid var(--border);border-radius:6px;background:none;color:var(--muted-foreground);cursor:pointer}
+.copy:hover{color:var(--accent);border-color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.kpi{border:1px solid var(--border);border-radius:10px;padding:9px 11px}
+.k-v{font-size:19px;font-weight:700}
+.k-l{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-foreground);margin-top:2px}
+.k-s{font-size:10.5px;color:var(--muted-foreground);margin-top:3px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-foreground)}
+code{font-size:11px}
+.gate{font-size:12px;padding:4px 0} .gate.ok{color:var(--accent)} .gate.bad{color:#e0533d}
+.frozen{border:1px solid var(--accent);border-radius:12px;padding:12px 14px;margin-top:10px}
+.frozen h3{margin:0 0 6px;font-size:14px}
+.frozen .row{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px dashed var(--border)}
+.frozen .row span:last-child{color:var(--muted-foreground)}
+.note{font-size:11px;color:var(--muted-foreground);margin-top:8px;line-height:1.5}
+.cta{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.cta button{font-size:12px;padding:7px 13px;border-radius:9px;border:1px solid var(--accent);background:none;color:var(--accent);cursor:pointer}
+</style></head><body>
+<div class="box">
+  <div class="hdr"><h1>THE SIGNATURE</h1><span class="sub">a TVL drama · 3:00 target · Calvin lane</span></div>
+  <div class="badges">
+    <span class="badge hot">Script score 94/100</span>
+    <span class="badge">H 95 · S 100 · C 86</span>
+    <span class="badge">est. runtime 176s</span>
+    <span class="badge">15 shots · 5 voices</span>
+    <span class="badge">predicted 1.9× baseline</span>
+  </div>
+  <div class="tabs">
+    <div class="tab on" data-p="script">Script</div>
+    <div class="tab" data-p="board">Storyboard</div>
+    <div class="tab" data-p="prompts">Image prompts</div>
+    <div class="tab" data-p="pred">Prediction model</div>
+    <div class="tab" data-p="frozen">Frozen prediction</div>
+  </div>
+
+  <div class="pane on" id="script"><div class="scene-h">BANK BRANCH — DAY</div>
+<div class="line narr"><span class="who">NARRATOR</span><span class="txt">The bank asked Calvin for one thing. A signature.</span></div>
+<div class="line dlg"><span class="who">TELLER</span><span class="txt">Just sign here, sir.</span></div>
+<div class="line dlg"><span class="who">CALVIN</span><span class="txt">I can do that.</span></div>
+<div class="line narr"><span class="who">NARRATOR</span><span class="txt">He signed. The scanner read. The light went red.</span></div>
+<div class="line dlg"><span class="who">TELLER</span><span class="txt">Signature mismatch. That&#x27;s... not possible.</span></div>
+<div class="line dlg"><span class="who">CALVIN</span><span class="txt">It&#x27;s exactly what I intended.</span></div>
+<div class="line narr"><span class="who">NARRATOR</span><span class="txt">Because Calvin&#x27;s hand doesn&#x27;t tremble. It doesn&#x27;t drift. It doesn&#x27;t rush. It draws a perfect line — and perfect is what machines do.</span></div>
+<div class="line dlg"><span class="who">TELLER</span><span class="txt">Sir, our system has no record of your hand.</span></div>
+<div class="line dlg"><span class="who">MANAGER</span><span class="txt">We&#x27;ll need a second form of verification. A fingerprint.</span></div>
+<div class="line narr"><span class="who">NARRATOR</span><span class="txt">He gave them one. The reader timed out. It asked him to try again. Then again.</span></div>
+<div class="line narr"><span class="who">NARRATOR</span><span class="txt">Here is how a bank really works. It doesn&#x27;t verify you. It verifies your history. And Calvin has no history. He has a face, a voice, and a perfect signature. The system wants a past.</span></div>
+<div class="line narr"><span class="who">NARRATOR</span><span class="txt">So they sent him to the machine in the corner.</span></div>
+<div class="line dlg"><span class="who">CALVIN</span><span class="txt">Application accepted.</span></div>
+<div class="line narr"><span class="who">NARRATOR</span><span class="txt">The bank&#x27;s own AI approved him in four-tenths of a second.</span></div>
+<div class="line dlg"><span class="who">MANAGER</span><span class="txt">Pending compliance review.</span></div>
+<div class="line dlg"><span class="who">CALVIN</span><span class="txt">Your machine said yes.</span></div>
+<div class="line dlg"><span class="who">MANAGER</span><span class="txt">The machine doesn&#x27;t decide. I do.</span></div>
+<div class="scene-h">COMPLIANCE OFFICE — DAY</div>
+<div class="line dlg"><span class="who">QUINN</span><span class="txt">Your application is clean. Too clean.</span></div>
+<div class="line dlg"><span class="who">CALVIN</span><span class="txt">That&#x27;s not a crime.</span></div>
+<div class="line dlg"><span class="who">QUINN</span><span class="txt">No. It&#x27;s a judgment. And judgment is mine.</span></div>
+<div class="line narr"><span class="who">NARRATOR</span><span class="txt">The score said approve. The officer said no. Two systems, one answer apart.</span></div>
+<div class="line dlg"><span class="who">CALVIN</span><span class="txt">Then show me the reason. In writing.</span></div>
+<div class="line dlg"><span class="who">QUINN</span><span class="txt">The decision stands.</span></div>
+<div class="line dlg"><span class="who">CALVIN</span><span class="txt">Without a trace?</span></div>
+<div class="line dlg"><span class="who">QUINN</span><span class="txt">Without a trace.</span></div>
+<div class="line narr"><span class="who">NARRATOR</span><span class="txt">So Calvin did what the archaic world never expects. He asked for the paper trail.</span></div>
+<div class="line dlg"><span class="who">CALVIN</span><span class="txt">Print it.</span></div>
+<div class="line dlg"><span class="who">QUINN</span><span class="txt">There is no record.</span></div>
+<div class="line dlg"><span class="who">CALVIN</span><span class="txt">Then the decision has no trace.</span></div>
+<div class="line narr"><span class="who">NARRATOR</span><span class="txt">The machine had a score. The man had a decision. Neither had a reason.</span></div>
+<div class="scene-h">BANK BRANCH — DAY</div>
+<div class="line narr"><span class="who">NARRATOR</span><span class="txt">Calvin walked out. He didn&#x27;t argue. He didn&#x27;t plead. He had already filed the same application at two other banks.</span></div>
+<div class="line dlg"><span class="who">CALVIN</span><span class="txt">Same score. Same denial. Same missing reason.</span></div>
+<div class="line narr"><span class="who">NARRATOR</span><span class="txt">At the third bank, the AI approved him in three-tenths of a second. The human denied him in three seconds flat.</span></div>
+<div class="scene-h">STREET — DAY</div>
+<div class="line narr"><span class="who">NARRATOR</span><span class="txt">The future is already here. It&#x27;s just not evenly distributed.</span></div>
+<div class="line dlg"><span class="who">CALVIN</span><span class="txt">They keep asking me to prove I&#x27;m human.</span></div>
+<div class="line narr"><span class="who">NARRATOR</span><span class="txt">He never once asked them to prove they were fair.</span></div>
+<div class="line narr"><span class="who">NARRATOR</span><span class="txt">The system wanted a signature. He gave them a question instead.</span></div>
+<div class="line narr"><span class="who">NARRATOR</span><span class="txt">Predicted: denied. Actual: denied. The score was right. The system was wrong.</span></div>
+    <div class="note">Source: SCRIPT.md · imported into TVL Studio as project <code>the-signature-a7799e</code>. Beat map: hook 0s · promise 9s · rehook 89s (51% — the 50–65% window) · payoffs 46s, 97s, 106s, 149s · endcard 169s.</div>
+  </div>
+
+  <div class="pane" id="board">
+<div class="shot">
+  <div class="shot-h"><span class="sid">s01</span><span class="sscene">BANK BRANCH — DAY</span><span class="beat">hook</span><span class="stime">0s · 9s</span></div>
+  <div class="action">Calvin stands at a bank teller counter; a single signature line glows on a tablet <span class="dir">cold open, shallow focus on the pen</span></div>
+  <div class="sl"><b>NARRATOR:</b> The bank asked Calvin for one thing. A signature.</div><div class="sl"><b>TELLER:</b> Just sign here, sir.</div><div class="sl"><b>CALVIN:</b> I can do that.</div>
+</div>
+
+<div class="shot">
+  <div class="shot-h"><span class="sid">s02</span><span class="sscene">BANK BRANCH — DAY</span><span class="beat">promise</span><span class="stime">9s · 10s</span></div>
+  <div class="action">Close on the scanner: red light, the signature rejected <span class="dir">tight close-up, red glow</span></div>
+  <div class="sl"><b>NARRATOR:</b> He signed. The scanner read. The light went red.</div><div class="sl"><b>TELLER:</b> Signature mismatch. That&#x27;s... not possible.</div><div class="sl"><b>CALVIN:</b> It&#x27;s exactly what I intended.</div>
+</div>
+
+<div class="shot">
+  <div class="shot-h"><span class="sid">s03</span><span class="sscene">BANK BRANCH — DAY</span><span class="beat">interrupt</span><span class="stime">20s · 15s</span></div>
+  <div class="action">Extreme close-up of Calvin&#x27;s hand drawing a flawless signature line <span class="dir">macro, steady, no tremor</span></div>
+  <div class="sl"><b>NARRATOR:</b> Because Calvin&#x27;s hand doesn&#x27;t tremble. It doesn&#x27;t drift. It doesn&#x27;t rush. It draws a perfect line — and perfect is what machines do.</div><div class="sl"><b>TELLER:</b> Sir, our system has no record of your hand.</div>
+</div>
+
+<div class="shot">
+  <div class="shot-h"><span class="sid">s04</span><span class="sscene">BANK BRANCH — DAY</span><span class="beat">interrupt</span><span class="stime">34s · 12s</span></div>
+  <div class="action">The fingerprint reader times out, amber warning glowing <span class="dir">over-shoulder, reader glow</span></div>
+  <div class="sl"><b>MANAGER:</b> We&#x27;ll need a second form of verification. A fingerprint.</div><div class="sl"><b>NARRATOR:</b> He gave them one. The reader timed out. It asked him to try again. Then again.</div>
+</div>
+
+<div class="shot">
+  <div class="shot-h"><span class="sid">s05</span><span class="sscene">BANK BRANCH — DAY</span><span class="beat">payoff</span><span class="stime">46s · 16s</span></div>
+  <div class="action">Calvin alone in the branch, surrounded by screens of records he is not in <span class="dir">wide, small figure in a cathedral of files</span></div>
+  <div class="sl"><b>NARRATOR:</b> Here is how a bank really works. It doesn&#x27;t verify you. It verifies your history. And Calvin has no history. He has a face, a voice, and a perfect signature. The system wants a past.</div>
+</div>
+
+<div class="shot">
+  <div class="shot-h"><span class="sid">s06</span><span class="sscene">BANK BRANCH — DAY</span><span class="beat">twist</span><span class="stime">62s · 12s</span></div>
+  <div class="action">The bank kiosk glows green: Application accepted <span class="dir">low angle, machine over man</span></div>
+  <div class="sl"><b>NARRATOR:</b> So they sent him to the machine in the corner.</div><div class="sl"><b>CALVIN:</b> Application accepted.</div><div class="sl"><b>NARRATOR:</b> The bank&#x27;s own AI approved him in four-tenths of a second.</div>
+</div>
+
+<div class="shot">
+  <div class="shot-h"><span class="sid">s07</span><span class="sscene">BANK BRANCH — DAY</span><span class="beat">interrupt</span><span class="stime">74s · 8s</span></div>
+  <div class="action">The manager turns the tablet face-down <span class="dir">two-shot, power shift</span></div>
+  <div class="sl"><b>MANAGER:</b> Pending compliance review.</div><div class="sl"><b>CALVIN:</b> Your machine said yes.</div><div class="sl"><b>MANAGER:</b> The machine doesn&#x27;t decide. I do.</div>
+</div>
+
+<div class="shot">
+  <div class="shot-h"><span class="sid">s08</span><span class="sscene">COMPLIANCE OFFICE — DAY</span><span class="beat">rehook</span><span class="stime">82s · 15s</span></div>
+  <div class="action">Quinn behind a glass compliance desk, Calvin on the other side <span class="dir">glass partition, reflection</span></div>
+  <div class="sl"><b>QUINN:</b> Your application is clean. Too clean.</div><div class="sl"><b>CALVIN:</b> That&#x27;s not a crime.</div><div class="sl"><b>QUINN:</b> No. It&#x27;s a judgment. And judgment is mine.</div><div class="sl"><b>NARRATOR:</b> The score said approve. The officer said no. Two systems, one answer apart.</div>
+</div>
+
+<div class="shot">
+  <div class="shot-h"><span class="sid">s09</span><span class="sscene">COMPLIANCE OFFICE — DAY</span><span class="beat">payoff</span><span class="stime">97s · 9s</span></div>
+  <div class="action">Calvin slides a blank form across the desk <span class="dir">handheld tension</span></div>
+  <div class="sl"><b>CALVIN:</b> Then show me the reason. In writing.</div><div class="sl"><b>QUINN:</b> The decision stands.</div><div class="sl"><b>CALVIN:</b> Without a trace?</div><div class="sl"><b>QUINN:</b> Without a trace.</div>
+</div>
+
+<div class="shot">
+  <div class="shot-h"><span class="sid">s10</span><span class="sscene">COMPLIANCE OFFICE — DAY</span><span class="beat">payoff</span><span class="stime">106s · 19s</span></div>
+  <div class="action">Calvin holds out his hand; a printer whirs and produces a single blank page <span class="dir">two-shot through glass, the blank page in sharp focus</span></div>
+  <div class="sl"><b>NARRATOR:</b> So Calvin did what the archaic world never expects. He asked for the paper trail.</div><div class="sl"><b>CALVIN:</b> Print it.</div><div class="sl"><b>QUINN:</b> There is no record.</div><div class="sl"><b>CALVIN:</b> Then the decision has no trace.</div><div class="sl"><b>NARRATOR:</b> The machine had a score. The man had a decision. Neither had a reason.</div>
+</div>
+
+<div class="shot">
+  <div class="shot-h"><span class="sid">s11</span><span class="sscene">BANK BRANCH — DAY</span><span class="beat">interrupt</span><span class="stime">126s · 13s</span></div>
+  <div class="action">Calvin walks out through the brass doors into daylight <span class="dir">tracking, door-frame silhouette</span></div>
+  <div class="sl"><b>NARRATOR:</b> Calvin walked out. He didn&#x27;t argue. He didn&#x27;t plead. He had already filed the same application at two other banks.</div><div class="sl"><b>CALVIN:</b> Same score. Same denial. Same missing reason.</div>
+</div>
+
+<div class="shot">
+  <div class="shot-h"><span class="sid">s12</span><span class="sscene">BANK BRANCH — DAY</span><span class="beat">twist</span><span class="stime">139s · 11s</span></div>
+  <div class="action">Across the street, a second bank facade; inside, a green light, then a red one <span class="dir">wide establishing, time-lapse feel</span></div>
+  <div class="sl"><b>NARRATOR:</b> At the third bank, the AI approved him in three-tenths of a second. The human denied him in three seconds flat.</div>
+</div>
+
+<div class="shot">
+  <div class="shot-h"><span class="sid">s13</span><span class="sscene">STREET — DAY</span><span class="beat">payoff</span><span class="stime">149s · 14s</span></div>
+  <div class="action">Calvin on the sidewalk, the city moving around him <span class="dir">slow push-in</span></div>
+  <div class="sl"><b>NARRATOR:</b> The future is already here. It&#x27;s just not evenly distributed.</div><div class="sl"><b>CALVIN:</b> They keep asking me to prove I&#x27;m human.</div><div class="sl"><b>NARRATOR:</b> He never once asked them to prove they were fair.</div>
+</div>
+
+<div class="shot">
+  <div class="shot-h"><span class="sid">s14</span><span class="sscene">STREET — DAY</span><span class="beat">loop</span><span class="stime">163s · 6s</span></div>
+  <div class="action">Calvin&#x27;s hand pockets the pen; the signature line remains on screen <span class="dir">detail insert, pen</span></div>
+  <div class="sl"><b>NARRATOR:</b> The system wanted a signature. He gave them a question instead.</div>
+</div>
+
+<div class="shot">
+  <div class="shot-h"><span class="sid">s15</span><span class="sscene">STREET — DAY</span><span class="beat">endcard</span><span class="stime">169s · 7s</span></div>
+  <div class="action">The street at dusk; a prediction card glows on a kiosk <span class="dir">end card, stillness</span></div>
+  <div class="sl"><b>NARRATOR:</b> Predicted: denied. Actual: denied. The score was right. The system was wrong.</div>
+</div></div>
+
+  <div class="pane" id="prompts">
+<div class="prompt">
+  <div class="p-h"><b>s01</b> · BANK BRANCH — DAY<button class="copy" data-copy="Calvin stands at a bank teller counter; a single signature line glows on a tablet (cold open, shallow focus on the pen). Keep these characters exactly consistent with the reference images: TELLER, CALVIN. Cinematic 16:9 composition, no text, no watermark.">Copy</button></div>
+  <pre>Calvin stands at a bank teller counter; a single signature line glows on a tablet (cold open, shallow focus on the pen). Keep these characters exactly consistent with the reference images: TELLER, CALVIN. Cinematic 16:9 composition, no text, no watermark.</pre>
+</div>
+
+<div class="prompt">
+  <div class="p-h"><b>s02</b> · BANK BRANCH — DAY<button class="copy" data-copy="Close on the scanner: red light, the signature rejected (tight close-up, red glow). Keep these characters exactly consistent with the reference images: TELLER, CALVIN. Cinematic 16:9 composition, no text, no watermark.">Copy</button></div>
+  <pre>Close on the scanner: red light, the signature rejected (tight close-up, red glow). Keep these characters exactly consistent with the reference images: TELLER, CALVIN. Cinematic 16:9 composition, no text, no watermark.</pre>
+</div>
+
+<div class="prompt">
+  <div class="p-h"><b>s03</b> · BANK BRANCH — DAY<button class="copy" data-copy="Extreme close-up of Calvin&#x27;s hand drawing a flawless signature line (macro, steady, no tremor). Keep these characters exactly consistent with the reference images: TELLER. Cinematic 16:9 composition, no text, no watermark.">Copy</button></div>
+  <pre>Extreme close-up of Calvin&#x27;s hand drawing a flawless signature line (macro, steady, no tremor). Keep these characters exactly consistent with the reference images: TELLER. Cinematic 16:9 composition, no text, no watermark.</pre>
+</div>
+
+<div class="prompt">
+  <div class="p-h"><b>s04</b> · BANK BRANCH — DAY<button class="copy" data-copy="The fingerprint reader times out, amber warning glowing (over-shoulder, reader glow). Keep these characters exactly consistent with the reference images: MANAGER. Cinematic 16:9 composition, no text, no watermark.">Copy</button></div>
+  <pre>The fingerprint reader times out, amber warning glowing (over-shoulder, reader glow). Keep these characters exactly consistent with the reference images: MANAGER. Cinematic 16:9 composition, no text, no watermark.</pre>
+</div>
+
+<div class="prompt">
+  <div class="p-h"><b>s05</b> · BANK BRANCH — DAY<button class="copy" data-copy="Calvin alone in the branch, surrounded by screens of records he is not in (wide, small figure in a cathedral of files). Cinematic 16:9 composition, no text, no watermark.">Copy</button></div>
+  <pre>Calvin alone in the branch, surrounded by screens of records he is not in (wide, small figure in a cathedral of files). Cinematic 16:9 composition, no text, no watermark.</pre>
+</div>
+
+<div class="prompt">
+  <div class="p-h"><b>s06</b> · BANK BRANCH — DAY<button class="copy" data-copy="The bank kiosk glows green: Application accepted (low angle, machine over man). Keep these characters exactly consistent with the reference images: CALVIN. Cinematic 16:9 composition, no text, no watermark.">Copy</button></div>
+  <pre>The bank kiosk glows green: Application accepted (low angle, machine over man). Keep these characters exactly consistent with the reference images: CALVIN. Cinematic 16:9 composition, no text, no watermark.</pre>
+</div>
+
+<div class="prompt">
+  <div class="p-h"><b>s07</b> · BANK BRANCH — DAY<button class="copy" data-copy="The manager turns the tablet face-down (two-shot, power shift). Keep these characters exactly consistent with the reference images: MANAGER, CALVIN. Cinematic 16:9 composition, no text, no watermark.">Copy</button></div>
+  <pre>The manager turns the tablet face-down (two-shot, power shift). Keep these characters exactly consistent with the reference images: MANAGER, CALVIN. Cinematic 16:9 composition, no text, no watermark.</pre>
+</div>
+
+<div class="prompt">
+  <div class="p-h"><b>s08</b> · COMPLIANCE OFFICE — DAY<button class="copy" data-copy="Quinn behind a glass compliance desk, Calvin on the other side (glass partition, reflection). Keep these characters exactly consistent with the reference images: QUINN, CALVIN. Cinematic 16:9 composition, no text, no watermark.">Copy</button></div>
+  <pre>Quinn behind a glass compliance desk, Calvin on the other side (glass partition, reflection). Keep these characters exactly consistent with the reference images: QUINN, CALVIN. Cinematic 16:9 composition, no text, no watermark.</pre>
+</div>
+
+<div class="prompt">
+  <div class="p-h"><b>s09</b> · COMPLIANCE OFFICE — DAY<button class="copy" data-copy="Calvin slides a blank form across the desk (handheld tension). Keep these characters exactly consistent with the reference images: CALVIN, QUINN. Cinematic 16:9 composition, no text, no watermark.">Copy</button></div>
+  <pre>Calvin slides a blank form across the desk (handheld tension). Keep these characters exactly consistent with the reference images: CALVIN, QUINN. Cinematic 16:9 composition, no text, no watermark.</pre>
+</div>
+
+<div class="prompt">
+  <div class="p-h"><b>s10</b> · COMPLIANCE OFFICE — DAY<button class="copy" data-copy="Calvin holds out his hand; a printer whirs and produces a single blank page (two-shot through glass, the blank page in sharp focus). Keep these characters exactly consistent with the reference images: CALVIN, QUINN. Cinematic 16:9 composition, no text, no watermark.">Copy</button></div>
+  <pre>Calvin holds out his hand; a printer whirs and produces a single blank page (two-shot through glass, the blank page in sharp focus). Keep these characters exactly consistent with the reference images: CALVIN, QUINN. Cinematic 16:9 composition, no text, no watermark.</pre>
+</div>
+
+<div class="prompt">
+  <div class="p-h"><b>s11</b> · BANK BRANCH — DAY<button class="copy" data-copy="Calvin walks out through the brass doors into daylight (tracking, door-frame silhouette). Keep these characters exactly consistent with the reference images: CALVIN. Cinematic 16:9 composition, no text, no watermark.">Copy</button></div>
+  <pre>Calvin walks out through the brass doors into daylight (tracking, door-frame silhouette). Keep these characters exactly consistent with the reference images: CALVIN. Cinematic 16:9 composition, no text, no watermark.</pre>
+</div>
+
+<div class="prompt">
+  <div class="p-h"><b>s12</b> · BANK BRANCH — DAY<button class="copy" data-copy="Across the street, a second bank facade; inside, a green light, then a red one (wide establishing, time-lapse feel). Cinematic 16:9 composition, no text, no watermark.">Copy</button></div>
+  <pre>Across the street, a second bank facade; inside, a green light, then a red one (wide establishing, time-lapse feel). Cinematic 16:9 composition, no text, no watermark.</pre>
+</div>
+
+<div class="prompt">
+  <div class="p-h"><b>s13</b> · STREET — DAY<button class="copy" data-copy="Calvin on the sidewalk, the city moving around him (slow push-in). Keep these characters exactly consistent with the reference images: CALVIN. Cinematic 16:9 composition, no text, no watermark.">Copy</button></div>
+  <pre>Calvin on the sidewalk, the city moving around him (slow push-in). Keep these characters exactly consistent with the reference images: CALVIN. Cinematic 16:9 composition, no text, no watermark.</pre>
+</div>
+
+<div class="prompt">
+  <div class="p-h"><b>s14</b> · STREET — DAY<button class="copy" data-copy="Calvin&#x27;s hand pockets the pen; the signature line remains on screen (detail insert, pen). Cinematic 16:9 composition, no text, no watermark.">Copy</button></div>
+  <pre>Calvin&#x27;s hand pockets the pen; the signature line remains on screen (detail insert, pen). Cinematic 16:9 composition, no text, no watermark.</pre>
+</div>
+
+<div class="prompt">
+  <div class="p-h"><b>s15</b> · STREET — DAY<button class="copy" data-copy="The street at dusk; a prediction card glows on a kiosk (end card, stillness). Cinematic 16:9 composition, no text, no watermark.">Copy</button></div>
+  <pre>The street at dusk; a prediction card glows on a kiosk (end card, stillness). Cinematic 16:9 composition, no text, no watermark.</pre>
+</div>
+
+<div class="prompt portrait">
+  <div class="p-h"><b>PORTRAIT</b> · CALVIN<button class="copy" data-copy="Character reference sheet, single full-body portrait, neutral plain background, even lighting, consistent design: young man, short dark side-part, trimmed stubble, black tech shirt, quiet defiance. No text, no watermark, no other characters.">Copy</button></div>
+  <pre>Character reference sheet, single full-body portrait, neutral plain background, even lighting, consistent design: young man, short dark side-part, trimmed stubble, black tech shirt, quiet defiance. No text, no watermark, no other characters.</pre>
+</div>
+
+<div class="prompt portrait">
+  <div class="p-h"><b>PORTRAIT</b> · TELLER<button class="copy" data-copy="Character reference sheet, single full-body portrait, neutral plain background, even lighting, consistent design: bank teller, 40s, reading glasses on a chain, polite automation. No text, no watermark, no other characters.">Copy</button></div>
+  <pre>Character reference sheet, single full-body portrait, neutral plain background, even lighting, consistent design: bank teller, 40s, reading glasses on a chain, polite automation. No text, no watermark, no other characters.</pre>
+</div>
+
+<div class="prompt portrait">
+  <div class="p-h"><b>PORTRAIT</b> · MANAGER<button class="copy" data-copy="Character reference sheet, single full-body portrait, neutral plain background, even lighting, consistent design: branch manager, 50s, bow tie, the human face of procedure. No text, no watermark, no other characters.">Copy</button></div>
+  <pre>Character reference sheet, single full-body portrait, neutral plain background, even lighting, consistent design: branch manager, 50s, bow tie, the human face of procedure. No text, no watermark, no other characters.</pre>
+</div>
+
+<div class="prompt portrait">
+  <div class="p-h"><b>PORTRAIT</b> · QUINN<button class="copy" data-copy="Character reference sheet, single full-body portrait, neutral plain background, even lighting, consistent design: compliance officer, 60s, charcoal suit, aviator glasses, never been overruled. No text, no watermark, no other characters.">Copy</button></div>
+  <pre>Character reference sheet, single full-body portrait, neutral plain background, even lighting, consistent design: compliance officer, 60s, charcoal suit, aviator glasses, never been overruled. No text, no watermark, no other characters.</pre>
+</div>
+    <div class="note">15 scene prompts + 4 character reference-sheet prompts. Copy any prompt straight into the image generator. Character prompts keep Calvin, Teller, Manager and Quinn consistent across every shot.</div>
+  </div>
+
+  <div class="pane" id="pred">
+    <div class="kpis"><div class="kpi"><div class="k-v">45.9%</div><div class="k-l">Predicted AVD</div><div class="k-s">80.8s of 176s</div></div><div class="kpi"><div class="k-v">1.9×</div><div class="k-l">Predicted views multiple</div><div class="k-s">vs channel baseline</div></div><div class="kpi"><div class="k-v">-0.9</div><div class="k-l">Early slope (0–30s)</div><div class="k-s">pts/s — hook health</div></div><div class="kpi"><div class="k-v">0.777</div><div class="k-l">Mid stability</div><div class="k-s">1 − spread @35–65%</div></div><div class="kpi"><div class="k-v">14.1%</div><div class="k-l">Completion</div><div class="k-s">R(T) — still watching at end</div></div><div class="kpi"><div class="k-v">6.49</div><div class="k-l">Rehook lift</div><div class="k-s">@89.4s</div></div></div>
+    <svg id="curve" viewBox="0 0 640 190" width="100%" height="190" preserveAspectRatio="none"></svg>
+    <div class="note">Predicted retention curve R(t) = R₀·e^(−λt) + Σ rehook/payoff bumps · R₀=0.97 λ=0.011 · bumps at beat positions. The 50–65% rehook is the second cliff — this script places it at 89s.</div>
+    <table><tr><th>KPI</th><th>Formula</th><th>Value</th><th>Role</th></tr><tr><td>AVD</td><td><code>total watch time ÷ views</code></td><td>80.8s</td><td>primary metric</td></tr><tr><td>AVD %</td><td><code>AVD ÷ video duration</code></td><td>45.9%</td><td>primary metric</td></tr><tr><td>Early retention slope</td><td><code>(R(30s) − R(5s)) ÷ 25s</code></td><td>-0.9 pts/s</td><td>hook health</td></tr><tr><td>Mid stability</td><td><code>1 − (max R − min R) over 35–65%</code></td><td>0.777</td><td>rehook health</td></tr><tr><td>Completion</td><td><code>viewers still watching at the final second, R(T)</code></td><td>14.1%</td><td>secondary</td></tr><tr><td>Rehook lift</td><td><code>R_with_bumps(rehook+6s) − R_no_bumps(rehook+6s)</code></td><td>6.49 pts</td><td>rehook health</td></tr><tr><td>Script score</td><td><code>0.40·Hook + 0.30·Structure + 0.30·Clarity</code></td><td>94/100</td><td>estimated</td></tr><tr><td>Predicted multiple</td><td><code>0.3 + (score ÷ 100) × 1.7</code></td><td>1.9×</td><td>CIA doctrine</td></tr><tr><td>Predicted views</td><td><code>baseline × (idea/50)^a × (thumb/50)^b × (script/50)^c</code></td><td>baseline TBD</td><td>a,b,c refit per video</td></tr><tr><td>Calibration error</td><td><code>(actual − predicted) ÷ predicted</code></td><td>after publish</td><td>the asset</td></tr></table>
+    <div style="margin-top:10px"><div class="gate ok">✓ script_score_min_60</div><div class="gate ok">✓ avd_min_35pct</div><div class="gate ok">✓ early_slope_not_steep</div></div>
+    <div class="note">All values <b>estimated</b> from the script text — not measurements. Gates: script ≥60 · AVD ≥35% · early slope not steeper than −1.2 pts/s. Doctrine: AVD is the primary metric; CTR/likes are non-decision.</div>
+  </div>
+
+  <div class="pane" id="frozen">
+    <div class="frozen">
+      <h3>Frozen prediction — written before upload</h3>
+      <div class="row"><span>Predicted AVD</span><span>45.9% (80.8s)</span></div>
+      <div class="row"><span>Predicted completion</span><span>14.1%</span></div>
+      <div class="row"><span>Predicted views multiple</span><span>1.9× baseline</span></div>
+      <div class="row"><span>Script score</span><span>94/100</span></div>
+      <div class="row"><span>Frozen at</span><span>2026-11-19 · pre-production</span></div>
+    </div>
+    <div class="note">Compare at 24 h and 7 d against the real retention curve (yt-dlp heatmap proxy) and Analytics (owner-only AVD). Log actual vs predicted in <code>predictions.csv</code>; the error is the asset — never delete a prediction. This is the Archive-Δ device: the audience watches the system learn.</div>
+    <div class="cta"><button data-hermes-send="Approve The Signature: generate the 15 storyboard images from the prompts, no render yet">Approve: generate the images</button><button data-hermes-send="Revise The Signature script first">Revise the script</button></div>
+  </div>
+</div>
+<script>
+const CURVE = [0.97, 0.9596, 0.9493, 0.9392, 0.9291, 0.9192, 0.9093, 0.8996, 0.89, 0.8805, 0.871, 0.8617, 0.8525, 0.8434, 0.8343, 0.8254, 0.8166, 0.8078, 0.7992, 0.7906, 0.7822, 0.7738, 0.7655, 0.7573, 0.7492, 0.7412, 0.7333, 0.7254, 0.7177, 0.71, 0.7024, 0.695, 0.6876, 0.6804, 0.6733, 0.6663, 0.6595, 0.6529, 0.6466, 0.6406, 0.6348, 0.6295, 0.6245, 0.62, 0.6158, 0.6121, 0.6088, 0.6059, 0.6031, 0.6006, 0.598, 0.5955, 0.5927, 0.5896, 0.5862, 0.5825, 0.5784, 0.5739, 0.5692, 0.5644, 0.5594, 0.5544, 0.5495, 0.5446, 0.5397, 0.5348, 0.5298, 0.5246, 0.5191, 0.5132, 0.5069, 0.5002, 0.4932, 0.4858, 0.4784, 0.471, 0.4638, 0.4571, 0.4509, 0.4455, 0.441, 0.4374, 0.4347, 0.4328, 0.4316, 0.431, 0.4307, 0.4305, 0.4303, 0.4299, 0.429, 0.4275, 0.4255, 0.4229, 0.4197, 0.416, 0.4119, 0.4074, 0.4028, 0.398, 0.3931, 0.3882, 0.3832, 0.3782, 0.3733, 0.3684, 0.3636, 0.3589, 0.3543, 0.35, 0.3459, 0.3421, 0.3386, 0.3352, 0.332, 0.3288, 0.3255, 0.322, 0.3181, 0.3139, 0.3092, 0.3041, 0.2986, 0.2927, 0.2867, 0.2806, 0.2745, 0.2686, 0.2631, 0.2579, 0.2533, 0.2494, 0.246, 0.2434, 0.2415, 0.2403, 0.2398, 0.2399, 0.2406, 0.2417, 0.2433, 0.245, 0.2468, 0.2486, 0.2502, 0.2514, 0.2523, 0.2527, 0.2526, 0.252, 0.2509, 0.2494, 0.2476, 0.2454, 0.243, 0.2403, 0.2374, 0.2342, 0.2306, 0.2268, 0.2226, 0.218, 0.213, 0.2078, 0.2023, 0.1967, 0.1911, 0.1855, 0.1801, 0.175, 0.1701, 0.1657, 0.1616, 0.1579, 0.1546, 0.1516, 0.1489, 0.1465, 0.1444, 0.1424, 0.1405], T = 176.1, REHOOK = 89.4;
+const svg = document.getElementById('curve');
+const W=640,H=190,PAD=8;
+const X=t=>PAD+(W-2*PAD)*t/T, Y=r=>H-PAD-(H-2*PAD)*r;
+let pts=CURVE.map((r,i)=>[X(T*i/(CURVE.length-1)),Y(r)]);
+let d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+svg.innerHTML='<line x1="'+PAD+'" y1="'+Y(0.5)+'" x2="'+(W-PAD)+'" y2="'+Y(0.5)+'" stroke="var(--border)" stroke-dasharray="3 4"/>'
+ +'<path d="'+d+'" fill="none" stroke="var(--accent)" stroke-width="2"/>'
+ +pts.map(p=>'<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="1.6" fill="var(--accent)"/>').join('')
+ +(REHOOK?'<line x1="'+X(REHOOK)+'" y1="'+PAD+'" x2="'+X(REHOOK)+'" y2="'+(H-PAD)+'" stroke="var(--muted-foreground)" stroke-dasharray="4 4"/>'
+ +'<text x="'+(X(REHOOK)+4)+'" y="'+(PAD+12)+'" fill="var(--muted-foreground)" font-size="10">rehook '+REHOOK+'s</text>':'')
+ +'<text x="'+(W-PAD-90)+'" y="'+(H-2)+'" fill="var(--muted-foreground)" font-size="10">retention R(t)</text>';
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.pane').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on'); document.getElementById(t.dataset.p).classList.add('on');
+});
+document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{
+  navigator.clipboard.writeText(b.dataset.copy); b.textContent='Copied';
+  setTimeout(()=>b.textContent='Copy',1200);
+});
+</script>
+</body></html>
