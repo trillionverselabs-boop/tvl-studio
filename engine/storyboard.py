@@ -147,8 +147,15 @@ def create(name: str, script: str, brand: str = brands.DEFAULT_KIT,
     }
     from .prompts import compile_prompts
     compile_prompts(proj, kit)
+    from .pipeline import ensure_pipeline
+    ensure_pipeline(proj)
     _save(pdir, proj)
     return proj
+
+
+def save(project_id: str, proj: dict) -> None:
+    """Public atomic save used by the pipeline and the dashboard."""
+    _save(project_dir(project_id), proj)
 
 
 def set_brand(project_id: str, brand: str) -> dict:

@@ -6,7 +6,7 @@ import { host, haptic, useValue, Badge, Button, ROUTES_AREA, SIDEBAR_NAV_AREA } 
 import { jsx, jsxs } from 'react/jsx-runtime'
 import { useState, useEffect, useCallback } from 'react'
 
-const BUILD = '0.1.1 · ui2'
+const BUILD = '0.2.0 · ui3'
 const NAME = 'TVL Studio'
 
 // TVL internal design language (docs/TVL-INTERNAL-DESIGN-LANGUAGE.md).
@@ -77,7 +77,15 @@ function ShotCard({ s, cast }) {
           jsxs('div', { style: { fontSize: 11.5, color: T.muted, lineHeight: 1.4 }, children: [
             jsx('span', { style: { ...mono, fontSize: 9.5, color: (cast[l.character] || {}).voice ? T.cyan : T.muted, marginRight: 6 }, children: l.character }),
             l.text.length > 110 ? l.text.slice(0, 109) + '…' : l.text,
+            l.intent ? jsx('div', { style: { fontSize: 10, color: T.violet, fontStyle: 'italic', marginLeft: 14 }, children: `↳ ${l.intent}` }) : null,
           ] }, i)) }),
+        jsxs('details', { style: { fontSize: 10.5, color: T.muted }, children: [
+          jsx('summary', { style: { cursor: 'pointer', ...mono, fontSize: 9.5, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.cyan }, children: 'prompt · VO · intent' }),
+          jsxs('div', { className: 'flex flex-col gap-1', style: { marginTop: 6 }, children: [
+            jsx('div', { children: `VO: ${s.vo_text || '—'}` }),
+            jsx('div', { style: { wordBreak: 'break-word' }, children: `PROMPT: ${s.image_prompt || '—'}` }),
+          ] }),
+        ] }),
         s.duration ? jsx('div', { style: { ...mono, fontSize: 10, color: T.muted }, children: `vo ${s.duration}s` }) : null,
       ] }),
     ],
@@ -116,6 +124,56 @@ function ImportPanel({ ctx, brands, onDone, onClose }) {
     ] }),
     jsx('div', { style: { fontSize: 11, color: T.muted }, children: 'The kit brands the media (image style, palette, voices, music). “Script-driven” leaves visuals to the script. The app itself always wears TVL.' }),
     err ? jsx('div', { style: { fontSize: 12, color: T.red }, children: err }) : null,
+  ] })
+}
+
+function PipelinePanel({ ctx, id, pipeline, onReload }) {
+  const [meta, setMeta] = useState(null)
+  const [sel, setSel] = useState({ channel: 'channel-a', brand: 'script-driven', image: 'krea', video: 'ltx', voice: 'kokoro' })
+  const [note, setNote] = useState('')
+  useEffect(() => { ctx.rest(`/pipeline/${id}`).then(setMeta).catch(() => {}) }, [ctx, id])
+  const stages = (pipeline && pipeline.stages) || []
+  const col = s => s === 'done' ? T.green : s === 'blocked' ? T.red : s === 'in_progress' ? T.amber : T.line
+  const apply = async () => {
+    setNote('')
+    try {
+      await ctx.rest(`/pipeline/${id}/advance`, { method: 'POST', body: { stage: 'setup', data: { channel: sel.channel, brand: sel.brand, models: { image: sel.image, video: sel.video, voice: sel.voice } } } })
+      setNote('Setup applied — cost estimated below.'); onReload && onReload()
+      ctx.rest(`/pipeline/${id}`).then(setMeta).catch(() => {})
+    } catch (e) { setNote(String((e && e.message) || e)) }
+  }
+  const cost = meta && meta.cost
+  const field = { background: T.card2, border: `1px solid ${T.line}`, borderRadius: 8, color: T.text, fontSize: 12, padding: '5px 8px' }
+  const modelsFor = k => (meta ? meta.models : []).filter(m => m.kind === k)
+  return jsxs('div', { style: { background: T.card, border: `1px solid ${T.line}`, borderRadius: 14, padding: 14 }, className: 'flex flex-col gap-3', children: [
+    jsxs('div', { className: 'flex items-center gap-2 flex-wrap', children: [
+      jsx('span', { style: label, children: 'Channel pipeline' }),
+      jsx('span', { style: { ...mono, fontSize: 10, color: T.muted }, children: pipeline ? pipeline.progress : '' }),
+    ] }),
+    jsxs('div', { className: 'flex items-center gap-1.5 flex-wrap', children: stages.map((s, i) =>
+      jsxs('div', { className: 'flex items-center gap-1.5', children: [
+        i > 0 ? jsx('div', { style: { width: 10, height: 1, background: T.line } }) : null,
+        jsx('span', { title: s.label, style: { ...mono, fontSize: 9, letterSpacing: '0.06em', textTransform: 'uppercase', color: col(s.status), border: `1px solid ${col(s.status)}66`, borderRadius: 20, padding: '2px 8px', whiteSpace: 'nowrap' }, children: s.label.split(' ')[0] }),
+      ] }, s.id)) }),
+    jsxs('div', { className: 'flex items-center gap-2 flex-wrap', children: [
+      jsx('span', { style: label, children: 'Channel' }),
+      jsx('select', { style: field, value: sel.channel, onChange: e => setSel({ ...sel, channel: e.target.value }),
+        children: (meta ? meta.channels : []).map(c => jsx('option', { value: c.id, children: c.name }, c.id)) }),
+      jsx('span', { style: label, children: 'Brand' }),
+      jsx('select', { style: field, value: sel.brand, onChange: e => setSel({ ...sel, brand: e.target.value }),
+        children: (meta ? meta.brands : []).map(b => jsx('option', { value: b, children: b }, b)) }),
+      ...['image', 'video', 'voice'].map(k => jsxs('span', { className: 'flex items-center gap-1', children: [
+        jsx('span', { style: label, children: k }),
+        jsx('select', { style: field, value: sel[k], onChange: e => setSel({ ...sel, [k]: e.target.value }),
+          children: modelsFor(k).map(m => jsx('option', { value: m.id, children: `${m.name} · $${m.price_low}${m.price_high !== m.price_low ? '–' + m.price_high : ''}/${m.unit}${m.free_credit ? ' (Modal free)' : ''}` }, m.id)) }),
+      ] }, k)),
+      jsx(Button, { size: 'xs', style: { background: T.violet, color: '#fff' }, onClick: apply, children: 'Apply setup + estimate' }),
+    ] }),
+    cost ? jsxs('div', { style: { ...mono, fontSize: 11, color: T.muted, lineHeight: 1.7 }, children: [
+      jsx('div', { style: { color: cost.within_target ? T.green : T.amber }, children: `3-min film: $${cost.total_low}–$${cost.total_high} (target $0.50–0.75) · out-of-pocket $${cost.out_of_pocket_low}–$${cost.out_of_pocket_high}` }),
+      jsx('div', { children: `Modal $${cost.modal_free_monthly}/mo free compute covers the GPU → ~${cost.films_per_month_on_free_credit} films/mo at $0. Voice/render/LLM $0.` }),
+    ] }) : null,
+    note ? jsx('div', { style: { fontSize: 11, color: T.green }, children: note }) : null,
   ] })
 }
 
@@ -161,6 +219,7 @@ function ProjectView({ ctx, id, brands, onBack }) {
       ] }),
     ] }),
     jsx(Stepper, { p }),
+    jsx(PipelinePanel, { ctx, id, pipeline: d.pipeline, onReload: load }),
     jsxs('div', { className: 'flex items-center gap-2 flex-wrap', children: [
       jsx(Button, { size: 'xs', disabled: Boolean(busy), style: { background: T.violet, color: '#fff' },
         onClick: () => sendToAgent(`Run the TVL Studio image loop for project '${id}': call studio_status, then follow next_action — generate each portrait/image with image_generate using the given prompt and reference_image_urls, attach with studio_attach_portrait / studio_attach_image, and repeat until next_action is voiceover. Then stop and report.`),

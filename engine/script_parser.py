@@ -75,7 +75,7 @@ def parse_script(script: str) -> dict:
             shot = new_shot()
             shot["scene"] = f"Scene {scene_no}"
             shot["action"] = para
-            shot["lines"] = [{"character": NARRATOR, "text": para}]
+            shot["lines"] = [{"character": NARRATOR, "text": para, "intent": ""}]
         flush()
         return {"shots": shots, "cast": cast, "mode": "prose"}
 
@@ -108,8 +108,19 @@ def parse_script(script: str) -> dict:
                 continue
             if current is None:
                 current = new_shot()
-            current["lines"].append({"character": name, "text": _clean(m_dial.group(2))})
+            current["lines"].append({"character": name, "text": _clean(m_dial.group(2)), "intent": ""})
             cast.setdefault(name, "")
+            continue
+        # A line starting with ">" is the narrative intent of the preceding line
+        # (or of the scene when there is no line yet).
+        if line.startswith(">"):
+            intent = _clean(line[1:])
+            if current is None:
+                current = new_shot()
+            if current["lines"]:
+                current["lines"][-1]["intent"] = intent
+            else:
+                current["intent"] = intent
             continue
         # Prose inside a screenplay = action/visual description.
         if current is None:
@@ -123,6 +134,7 @@ def parse_script(script: str) -> dict:
     for shot in shots:
         first = shot["action"] or shot["scene"]
         shot["title"] = (first[:60] + "…") if len(first) > 60 else first
+        shot["vo_text"] = " ".join(l["text"] for l in shot["lines"] if l["character"] == NARRATOR)
     if not shots:
         raise ValueError("no shots found in script")
     return {"shots": shots, "cast": cast, "mode": "screenplay"}

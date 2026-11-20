@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 
-from .engine import assemble, brands, storyboard, voiceover
+from .engine import assemble, brands, models, pipeline, storyboard, voiceover
 
 
 def _ok(payload: dict) -> str:
@@ -76,9 +76,11 @@ def register_tools(ctx) -> None:
                         "cast": proj["cast"],
                         "shots": [{"id": s["id"], "scene": s["scene"],
                                    "title": s["title"], "lines": s["lines"],
+                                   "vo_text": s.get("vo_text", ""),
                                    "image_prompt": s["image_prompt"],
                                    "image": s["image"], "audio": s["audio"],
                                    "duration": s["duration"]} for s in proj["shots"]],
+                        "pipeline": pipeline.status(proj),
                         "next_action": storyboard.next_action(proj)})
         except Exception as exc:
             return _err(exc)
@@ -89,6 +91,65 @@ def register_tools(ctx) -> None:
          "prompt and reference images), or to run voiceover/assemble.",
          {"project": {"type": "string", "description": "Project id from studio_import_script."}},
          ["project"], h_status)
+
+    def h_pipeline(params, **kw):
+        try:
+            proj = storyboard.load(str(params.get("project", "")))
+            return _ok({"pipeline": pipeline.status(proj),
+                        "channels": pipeline.CHANNELS,
+                        "brands": [k["id"] for k in brands.list_kits()],
+                        "models": models.catalogue(),
+                        "cost": models.estimate(len(proj.get("shots", [])), minutes=3.0)})
+        except Exception as exc:
+            return _err(exc)
+
+    tool("studio_pipeline",
+         "Read the Channel Pipeline for a project: every stage (setup, keyword "
+         "research, competitor analysis, thumbnail review, script ideas, script, "
+         "predictability, thumbnail, video, approval, upload) with status + gate, "
+         "the current stage, the next_action, the channel dropdown, brand kits, the "
+         "model catalogue with prices, and the cost estimate BEFORE starting.",
+         {"project": {"type": "string"}}, ["project"], h_pipeline)
+
+    def h_advance(params, **kw):
+        try:
+            data = params.get("data") or {}
+            if not isinstance(data, dict):
+                return _err(ValueError("data must be an object"))
+            return _ok(pipeline.advance(str(params.get("project", "")),
+                                        str(params.get("stage", "")), data))
+        except Exception as exc:
+            return _err(exc)
+
+    tool("studio_advance_stage",
+         "Advance a pipeline stage: set its output, run its gate (canon gate for "
+         "script, frozen prediction for predictability, cost for setup), mark "
+         "done/blocked. data carries the stage output (e.g. setup: "
+         "{channel, brand, models}; script: {season}; approval: {approved:true}; "
+         "upload: {title, description, tags}).",
+         {"project": {"type": "string"}, "stage": {"type": "string"},
+          "data": {"type": "object"}},
+         ["project", "stage"], h_advance)
+
+    def h_models(params, **kw):
+        try:
+            shots = int(params.get("shots", 15))
+            minutes = float(params.get("minutes", 3.0))
+            choices = params.get("choices") or {}
+            return _ok({"catalogue": models.catalogue(),
+                        "recommend": {k: models.recommend(k)["id"]
+                                      for k in ("image", "video", "voice", "render", "llm")},
+                        "estimate": models.estimate(shots, choices, minutes)})
+        except Exception as exc:
+            return _err(exc)
+
+    tool("studio_models",
+         "The model catalogue with prices + the cheapest-supporting recommendation "
+         "+ a cost estimate for a film (shots, minutes, choices). Defaults to free/"
+         "cheapest models; target $0.50-0.75 for a 3-minute film.",
+         {"shots": {"type": "integer"}, "minutes": {"type": "number"},
+          "choices": {"type": "object"}},
+         [], h_models)
 
     def h_attach_image(params, **kw):
         try:

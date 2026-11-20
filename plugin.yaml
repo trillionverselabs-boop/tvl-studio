@@ -1,5 +1,5 @@
 name: tvl-studio
-version: "0.1.1"
+version: "0.2.0"
 manifest_version: 1
 kind: standalone
 requires_hermes: ">=0.23.0"
@@ -15,6 +15,9 @@ provides_tools:
   - studio_import_script
   - studio_list
   - studio_status
+  - studio_pipeline
+  - studio_advance_stage
+  - studio_models
   - studio_attach_image
   - studio_attach_portrait
   - studio_voiceover

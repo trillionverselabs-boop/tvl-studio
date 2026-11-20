@@ -43,6 +43,8 @@ _storyboard = importlib.import_module(".engine.storyboard", _PKG_NAME)
 _brands = importlib.import_module(".engine.brands", _PKG_NAME)
 _voiceover = importlib.import_module(".engine.voiceover", _PKG_NAME)
 _assemble = importlib.import_module(".engine.assemble", _PKG_NAME)
+_pipeline = importlib.import_module(".engine.pipeline", _PKG_NAME)
+_models = importlib.import_module(".engine.models", _PKG_NAME)
 
 router = APIRouter()
 
@@ -77,6 +79,7 @@ def _detail(proj: dict) -> dict:
     return {"project": _storyboard.summary(proj), "cast": cast, "shots": shots,
             "busy": proj.get("busy"), "film": proj.get("film"),
             "film_duration": proj.get("film_duration"),
+            "pipeline": _pipeline.status(proj),
             "next_action": _storyboard.next_action(proj)}
 
 
@@ -160,5 +163,44 @@ async def assemble(project_id: str) -> dict:
         return await run_in_threadpool(_assemble.run, project_id)
     except HTTPException:
         raise
+    except (ValueError, RuntimeError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.get("/channels")
+async def channels() -> dict:
+    return {"channels": _pipeline.CHANNELS,
+            "brands": [k["id"] for k in _brands.list_kits()]}
+
+
+@router.get("/models")
+async def models_catalogue() -> dict:
+    return {"catalogue": _models.catalogue(),
+            "recommend": {k: _models.recommend(k)["id"]
+                          for k in ("image", "video", "voice", "render", "llm")}}
+
+
+@router.get("/pipeline/{project_id}")
+async def pipeline_status(project_id: str) -> dict:
+    try:
+        proj = _storyboard.load(project_id)
+        return {"pipeline": _pipeline.status(proj),
+                "channels": _pipeline.CHANNELS,
+                "brands": [k["id"] for k in _brands.list_kits()],
+                "models": _models.catalogue(),
+                "cost": _models.estimate(len(proj.get("shots", [])), minutes=3.0)}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+class AdvanceBody(BaseModel):
+    stage: str
+    data: dict = {}
+
+
+@router.post("/pipeline/{project_id}/advance")
+async def pipeline_advance(project_id: str, body: AdvanceBody) -> dict:
+    try:
+        return await run_in_threadpool(_pipeline.advance, project_id, body.stage, body.data)
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=400, detail=str(exc))
