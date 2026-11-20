@@ -58,11 +58,11 @@ async function loadList(){ const d=await api('/api/projects'); $('view').hidden=
   document.querySelectorAll('.proj').forEach(b=>b.onclick=()=>open(b.dataset.id)); }
 async function open(id){ CUR=id; const d=await api('/api/project/'+id); $('list').hidden=true; $('import').hidden=true; $('back').hidden=false; $('view').hidden=false; render(d); }
 function render(d){ const p=d.project, pl=d.pipeline;
-  const stages=pl.stages.map(s=>`<span class="chip" title="${esc(s.label)}" style="color:${col(s.status)};border-color:${col(s.status)}">${esc(s.label.split(' ')[0])}</span>`).join('<span class="muted">→</span>');
+  const stages=pl.stages.map(s=>`<span class="chip" title="${esc(s.label)}" style="color:${col(s.status)};border-color:${col(s.status)}">${esc(s.label.replace(' (channel · branding · models · cost)','').replace('keyword research','keywords').replace('competitor analysis','competitors').replace('thumbnail review','thumb review').replace('script ideas','ideas'))}</span>`).join('<span class="muted">→</span>');
   const setup=`<div class="card"><div class="label" style="margin-bottom:8px">Setup · channel · branding · models · cost</div>
     <div class="row"><span class="label">Channel</span><select id="s_channel">${META.channels.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
     <span class="label">Brand</span><select id="s_brand">${META.brands.map(b=>`<option>${b}</option>`).join('')}</select>
-    ${['image','video','voice'].map(k=>`<span class="label">${k}</span><select id="s_${k}">${META.models.filter(m=>m.kind===k).map(m=>`<option value="${m.id}">${esc(m.name)} · $${m.price_low}${m.price_high!==m.price_low?'–'+m.price_high:''}/${m.unit}${m.free_credit?' (Modal free)':''}</option>`).join('')}</select>`).join('')}
+    ${['image','video','voice'].map(k=>`<span class="row" style="gap:4px"><span class="label">${k}</span><select id="s_${k}">${META.models.filter(m=>m.kind===k).map(m=>`<option value="${m.id}">${esc(m.name)} · $${m.price_low}${m.price_high!==m.price_low?'–'+m.price_high:''}/${m.unit}${m.free_credit?' (Modal free)':''}</option>`).join('')}</select></span>`).join('')}
     <button id="s_apply">Apply + estimate</button></div>
     <div id="cost" class="muted" style="margin-top:8px;font-size:11px"></div></div>`;
   const cur=pl.current, st=pl.stages.find(s=>s.id===cur);
@@ -82,8 +82,7 @@ function render(d){ const p=d.project, pl=d.pipeline;
   $('view').innerHTML=`<div class="row" style="margin-bottom:12px"><b style="font-size:15px">${esc(p.name)}</b><span class="chip" style="color:var(--cyan);border-color:var(--cyan)">${p.status}</span></div>
     <div class="card"><div class="row">${stages}</div><div class="muted" style="font-size:10px;margin-top:6px">${pl.progress} stages done</div></div>${setup}${stagepanel}${pred}${shots}`;
   // wire setup
-  const cost=()=>{ const m={image:$('s_image').value,video:$('s_video').value,voice:$('s_voice').value};
-    $('cost').innerHTML=`3-min film estimate uses defaults; apply to price this config.`; };
+  const c=META.cost; $('cost').innerHTML=`3-min film · total <b style="color:var(--text)">$${c.total_low}–${c.total_high}</b> · out-of-pocket <b style="color:var(--green)">$${c.out_of_pocket_low}–${c.out_of_pocket_high}</b> (fal stills) · GPU on Modal $${c.modal_free_monthly}/mo free ≈ ${c.films_per_month_on_free_credit} films/mo · <span class="muted">${esc(c.note)}</span>`;
   $('s_apply').onclick=async()=>{ await post(`/api/project/${CUR}/advance`,{stage:'setup',data:{channel:$('s_channel').value,brand:$('s_brand').value,models:{image:$('s_image').value,video:$('s_video').value,voice:$('s_voice').value}}}); open(CUR); };
   // wire stage advance
   document.querySelectorAll('[data-adv]').forEach(b=>b.onclick=async()=>{ await post(`/api/project/${CUR}/advance`,{stage:b.dataset.adv,data:JSON.parse(b.dataset.data)}); open(CUR); });
