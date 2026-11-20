@@ -33,6 +33,29 @@ in the left nav; its buttons hand the image loop to the focused session.
    - `done`: deliver the film with `MEDIA:<film path>`.
 3. Never fabricate an image or audio path — attach only files that exist.
 
+## The Channel Pipeline (0.2.0) — the whole channel, stage by stage
+
+`studio_pipeline(project)` reads the ordered stages; `studio_advance_stage(project,
+stage, data)` sets a stage's output, runs its gate, marks done/blocked:
+
+    setup -> keyword_research -> competitor_analysis -> thumbnail_review ->
+    script_ideas -> script -> predictability -> thumbnail -> video -> approval -> upload
+
+- **setup**: channel dropdown (Channel A, name TBD) + brand kit + model picker.
+  `studio_models` returns the catalogue with prices + cheapest-supporting
+  recommendation + a cost estimate BEFORE starting. Target $0.50–0.75 per 3-min
+  film. Modal Starter $30/mo free compute covers the GPU (LTX/CogVideoX/Wan/MuseTalk);
+  only Krea images are out-of-pocket. Free Qwen (qwen/qwen4-max:free) for text.
+- **script**: the canon gate (`engine/canon_gate.py`) enforces CIA-of-AI Tier physics
+  (Tier 1: AIs act through digital surfaces, never touch/sign/open ID-gated accounts).
+  A violating script is blocked before storyboard.
+- **script detail**: each line carries `text`, `intent` (a `> …` line after dialogue),
+  and each shot carries `vo_text` (narration) + `image_prompt`. The board shows
+  text · prompt · VO · intent per shot.
+- **predictability**: `engine/predictability.py` freezes the forecast (script score,
+  AVD%, completion, rehook lift, views multiple) — the Archive-Δ device.
+- **approval / upload**: Lisa's gate; upload carries title/description/tags + URL.
+
 ## Brand kits
 
 `studio_brands(action=list|save|apply)` — one kit brands all four media:
