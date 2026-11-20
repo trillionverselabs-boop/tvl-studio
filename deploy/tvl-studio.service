@@ -1,0 +1,13 @@
+[Unit]
+Description=TVL Studio — Channel Pipeline web app (lisacore:8794)
+After=network.target
+
+[Service]
+ExecStart=%h/work/tvl-studio/scripts/run-server.sh
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

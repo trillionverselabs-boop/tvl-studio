@@ -1,0 +1,101 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TVL Studio — Channel Pipeline</title>
+<style>
+:root{--bg:#0a0e1a;--card:#0f1524;--card2:#111827;--line:#1f2937;--text:#f1f5f9;--muted:#94a3b8;
+--cyan:#22d3ee;--violet:#8b5cf6;--green:#34d399;--amber:#facc15;--red:#f87171;
+--mono:'JetBrains Mono',ui-monospace,monospace;--disp:'Space Grotesk','Segoe UI',sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--mono);font-size:13px}
+.wrap{max-width:1100px;margin:0 auto;padding:20px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+header h1{font-family:var(--disp);font-size:16px;letter-spacing:.18em;margin:0}
+header .sub{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.label{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.chip{font-size:9px;letter-spacing:.06em;text-transform:uppercase;border-radius:20px;padding:2px 8px;border:1px solid;white-space:nowrap}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-radius:9px;border:1px solid var(--violet);background:rgba(139,92,246,.16);color:var(--text);padding:7px 12px;cursor:pointer}
+button.ghost{background:none;border-color:var(--line)}
+button.green{border-color:var(--green);background:rgba(52,211,153,.14)}
+button.red{border-color:var(--red);background:rgba(248,113,113,.14)}
+select,input,textarea{font:inherit;font-size:12px;background:var(--card2);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:6px 8px}
+textarea{width:100%;min-height:140px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.shot{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.shot .ln{font-size:11.5px;color:var(--muted);margin:2px 0}
+.shot .who{color:var(--cyan);font-size:9.5px;margin-right:6px}
+.shot .intent{color:var(--violet);font-style:italic;font-size:10px;margin-left:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.kpi b{font-size:16px}
+details{font-size:10.5px;color:var(--muted)}summary{cursor:pointer;color:var(--cyan);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase}
+.proj{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;color:var(--text)}
+.muted{color:var(--muted)} .ok{color:var(--green)} .bad{color:var(--red)}
+</style></head><body><div class="wrap">
+<header><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 13.2 H7.2 L9.8 6.8 L13.8 16.6 L16.4 10.6 H21" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3" cy="13.2" r="2.1" fill="#0a0e1a" stroke="#22d3ee" stroke-width="1.6"/><circle cx="9.8" cy="6.8" r="1.9" fill="#8b5cf6"/><circle cx="21" cy="10.6" r="2.5" fill="#22d3ee"/></svg>
+<div><h1>TVL STUDIO</h1><div class="sub">channel pipeline · setup → upload</div></div>
+<div style="margin-left:auto" class="row"><button class="ghost" id="back" hidden>← All films</button><button id="new">+ New film</button></div></header>
+<div id="import" class="card" hidden>
+  <div class="label" style="margin-bottom:8px">Import a script</div>
+  <input id="iname" placeholder="Film name" style="width:100%;margin-bottom:8px">
+  <textarea id="iscript" placeholder="CAST: NAME — description&#10;INT. SCENE — NIGHT&#10;CHARACTER: dialogue&#10;> narrative intent of the line"></textarea>
+  <div class="row" style="margin-top:8px"><select id="ibrand"></select><button id="igo">Build storyboard</button></div>
+</div>
+<div id="list"></div>
+<div id="view" hidden></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const api=(p,o)=>fetch(p,o).then(r=>r.json());
+const post=(p,b)=>api(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let META=null, CUR=null;
+const col=s=>s==='done'?'var(--green)':s==='blocked'?'var(--red)':s==='in_progress'?'var(--amber)':'var(--line)';
+async function loadMeta(){ META=await api('/api/meta'); $('ibrand').innerHTML=META.brands.map(b=>`<option>${b}</option>`).join(''); }
+async function loadList(){ const d=await api('/api/projects'); $('view').hidden=true; $('back').hidden=true; $('list').hidden=false;
+  $('list').innerHTML=d.projects.length? d.projects.map(p=>`<button class="proj" data-id="${p.id}"><b>${esc(p.name)}</b> <span class="chip" style="color:var(--cyan);border-color:var(--cyan)">${p.status}</span><div class="muted" style="font-size:10.5px;margin-top:4px">${p.shots} shots · ${p.imaged} imaged · ${p.voiced} voiced · kit ${p.brand}</div></button>`).join('') : '<div class="card muted">No films yet — press “+ New film”.</div>';
+  document.querySelectorAll('.proj').forEach(b=>b.onclick=()=>open(b.dataset.id)); }
+async function open(id){ CUR=id; const d=await api('/api/project/'+id); $('list').hidden=true; $('import').hidden=true; $('back').hidden=false; $('view').hidden=false; render(d); }
+function render(d){ const p=d.project, pl=d.pipeline;
+  const stages=pl.stages.map(s=>`<span class="chip" title="${esc(s.label)}" style="color:${col(s.status)};border-color:${col(s.status)}">${esc(s.label.split(' ')[0])}</span>`).join('<span class="muted">→</span>');
+  const setup=`<div class="card"><div class="label" style="margin-bottom:8px">Setup · channel · branding · models · cost</div>
+    <div class="row"><span class="label">Channel</span><select id="s_channel">${META.channels.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
+    <span class="label">Brand</span><select id="s_brand">${META.brands.map(b=>`<option>${b}</option>`).join('')}</select>
+    ${['image','video','voice'].map(k=>`<span class="label">${k}</span><select id="s_${k}">${META.models.filter(m=>m.kind===k).map(m=>`<option value="${m.id}">${esc(m.name)} · $${m.price_low}${m.price_high!==m.price_low?'–'+m.price_high:''}/${m.unit}${m.free_credit?' (Modal free)':''}</option>`).join('')}</select>`).join('')}
+    <button id="s_apply">Apply + estimate</button></div>
+    <div id="cost" class="muted" style="margin-top:8px;font-size:11px"></div></div>`;
+  const cur=pl.current, st=pl.stages.find(s=>s.id===cur);
+  let action='';
+  if(cur==='script') action=`<button data-adv="script" data-data='{"season":1}'>Run canon gate</button>`;
+  else if(cur==='predictability') action=`<button data-adv="predictability" data-data='{}'>Freeze prediction</button>`;
+  else if(cur==='approval') action=`<button class="green" data-adv="approval" data-data='{"approved":true}'>Approve</button><button class="red" data-adv="approval" data-data='{"approved":false}'>Request changes</button>`;
+  else if(cur==='upload') action=`<input id="u_title" placeholder="title"><input id="u_desc" placeholder="description" style="width:220px"><input id="u_tags" placeholder="tags"><button class="green" id="u_go">Mark uploaded</button>`;
+  else if(cur!=='setup'&&cur!=='video') action=`<button class="ghost" data-agent="${cur}">Send ${cur} to agent</button>`;
+  const stagepanel=(cur&&cur!=='setup'&&cur!=='video')?`<div class="card"><div class="row"><span class="label">current stage: ${cur}</span>${st&&st.gate&&st.gate.reason?`<span class="chip" style="color:${col(st.status)};border-color:${col(st.status)}">${esc(st.gate.reason)}</span>`:''}<span style="margin-left:auto" class="row">${action}</span></div></div>`:'';
+  const pred=d.prediction?`<div class="card"><div class="row" style="margin-bottom:8px"><span class="label">Predictability (frozen)</span><span class="chip" style="color:var(--cyan);border-color:var(--cyan)">score ${d.prediction.score.total}/100</span><span class="chip" style="color:var(--violet);border-color:var(--violet)">${d.prediction.kpis.predicted_multiple_vs_baseline}x</span></div>
+    <div class="kpis">${[['AVD',d.prediction.kpis.predicted_avd_pct+'%'],['completion',d.prediction.kpis.predicted_completion_pct+'%'],['early slope',d.prediction.kpis.early_retention_slope_pts_per_s],['rehook lift',d.prediction.kpis.rehook_lift_pts??'—']].map(([l,v])=>`<div class="kpi"><b>${v}</b><div class="label">${l}</div></div>`).join('')}</div>
+    <svg id="curve" viewBox="0 0 560 120" width="100%" height="120" preserveAspectRatio="none" style="margin-top:8px"></svg></div>`:'';
+  const shots=`<div class="grid">${d.shots.map(s=>`<div class="shot"><div class="row"><span class="chip" style="color:var(--cyan);border-color:var(--cyan)">${s.id}</span><span class="label">${esc(s.scene)}</span></div>
+    ${(s.lines||[]).slice(0,4).map(l=>`<div class="ln"><span class="who">${esc(l.character)}</span>${esc(l.text)}${l.intent?`<div class="intent">↳ ${esc(l.intent)}</div>`:''}</div>`).join('')}
+    <details><summary>prompt · VO · intent</summary><div style="margin-top:6px">VO: ${esc(s.vo_text||'—')}</div><div style="word-break:break-word">PROMPT: ${esc(s.image_prompt||'—')}</div></details></div>`).join('')}</div>`;
+  $('view').innerHTML=`<div class="row" style="margin-bottom:12px"><b style="font-size:15px">${esc(p.name)}</b><span class="chip" style="color:var(--cyan);border-color:var(--cyan)">${p.status}</span></div>
+    <div class="card"><div class="row">${stages}</div><div class="muted" style="font-size:10px;margin-top:6px">${pl.progress} stages done</div></div>${setup}${stagepanel}${pred}${shots}`;
+  // wire setup
+  const cost=()=>{ const m={image:$('s_image').value,video:$('s_video').value,voice:$('s_voice').value};
+    $('cost').innerHTML=`3-min film estimate uses defaults; apply to price this config.`; };
+  $('s_apply').onclick=async()=>{ await post(`/api/project/${CUR}/advance`,{stage:'setup',data:{channel:$('s_channel').value,brand:$('s_brand').value,models:{image:$('s_image').value,video:$('s_video').value,voice:$('s_voice').value}}}); open(CUR); };
+  // wire stage advance
+  document.querySelectorAll('[data-adv]').forEach(b=>b.onclick=async()=>{ await post(`/api/project/${CUR}/advance`,{stage:b.dataset.adv,data:JSON.parse(b.dataset.data)}); open(CUR); });
+  const ug=$('u_go'); if(ug) ug.onclick=async()=>{ await post(`/api/project/${CUR}/advance`,{stage:'upload',data:{title:$('u_title').value,description:$('u_desc').value,tags:$('u_tags').value}}); open(CUR); };
+  document.querySelectorAll('[data-agent]').forEach(b=>b.onclick=()=>{ alert(`In the desktop app this hands '${b.dataset.agent}' to the agent. Here, run: studio_advance_stage(project='${CUR}', stage='${b.dataset.agent}', data=<output>).`); });
+  // curve
+  const cv=$('curve'); if(cv&&d.prediction){ const c=d.prediction.curve,W=560,H=120,P=6;
+    const pts=c.map((r,i)=>[P+(W-2*P)*i/(c.length-1),H-P-(H-2*P)*r]);
+    cv.innerHTML=`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')}" fill="none" stroke="var(--cyan)" stroke-width="2"/>`; }
+}
+$('back').onclick=loadList;
+$('new').onclick=()=>{ $('import').hidden=!$('import').hidden; };
+$('igo').onclick=async()=>{ const d=await post('/api/import',{name:$('iname').value,script:$('iscript').value,brand:$('ibrand').value,captions:false}); if(d.error){alert(d.error);return;} $('import').hidden=true; open(d.project.id); };
+loadMeta().then(loadList);
+</script></body></html>
