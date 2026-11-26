@@ -70,7 +70,10 @@ Credential pitfalls (cost real debugging time):
 - The TVL standard pass lives inline in the tvl-view unit
   (`Environment=TVL_VIEW_PASS=…`); reuse it via `cut -d= -f3-` (skip the
   `Environment=` prefix). Do NOT use `sed s///` — the pass contains `/`.
-- Old hardcoded `[REDACTED-CREDENTIAL]` in verify.py/Academy defaults is STALE.
+- Old hardcoded password in verify.py/Academy defaults is STALE and now removed.
+  Credentials live in ~/.config/tvl-view/env and ~/.config/tvl-academy/env (mode 600),
+  recorded in the Bitwarden vault as "TVL View - web login password" and
+  "TVL Academy - web login password".
 
 ## Brand kits
 

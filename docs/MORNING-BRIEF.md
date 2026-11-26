@@ -27,7 +27,7 @@ Every shot shows text · image prompt · VO text · narrative intent.
 - Cheap still-push-in split is **opt-in only** (you said quality first).
 
 ## Fixes worth knowing
-- The old hardcoded TVL pass (`[REDACTED-CREDENTIAL]`) is **stale**; the live one is in
+- The old hardcoded TVL pass (`[redacted — see Bitwarden: "TVL View - web login password"]`) is **stale**; the live one is in
   the tvl-view unit. The launcher reads it literally (never `source`s the env).
 - Standalone app now reads the **same plugin-data** as the plugin (one source).
 
